@@ -1,0 +1,12 @@
+[
+  [["能把战争与和平这本书送到我这边来吗", "approach", 80], ["暂时别动，我还要看看", "request_clarification"], ["对，就是这个", "confirm_grasp", 80]],
+  [["你能先找一下《白夜行》吗", "approach", 71], ["不是这个，往右挪一格", "adjust_target", 72], ["确认？", "request_clarification"], ["好，就这本", "confirm_grasp", 72]],
+  [["我说的是书柜最下层，右边的蓝皮书", "request_clarification"], ["我左手边的书架", "request_clarification"], ["最靠右的那本", "approach", 83], ["请向左挪一点", "adjust_target", 82], ["没错", "confirm_grasp", 82]],
+  [["帮个忙，正对面书架中间那层的蓝色书", "request_clarification"], ["左起第六本书", "approach", 19], ["我没说可以拿了", "request_clarification"], ["先取消", "reset"]],
+  [["拿右手边书柜最上面那一层的倒数第二本", "approach", 71], ["慢点，我还没确认", "request_clarification"], ["这本是正确的", "confirm_grasp", 71]],
+  [["正面的书架最上面那层第二本，帮我取一下", "request_clarification"], ["我是说从右边数第二本", "approach", 34], ["不是这本", "request_clarification"], ["确认", "request_clarification"], ["再往左移动一格", "adjust_target", 33], ["对，就是它", "confirm_grasp", 33]],
+  [["先把那个书架最顶层倒数第二最左边的给我", "request_clarification"], ["右侧", "request_clarification"], ["左起第二本", "approach", 61], ["换成左边那本", "adjust_target", 60], ["往左移", "request_clarification"], ["取消", "reset"]],
+  [["请拿下《不存在的长篇小说》", "request_clarification"], ["要《资本论（第一卷）》", "approach", 11], ["不是这本", "request_clarification"], ["我需要的是《资本论（第三卷）》", "approach", 60], ["我确认", "confirm_grasp", 60]],
+  [["左边书柜的下层请从右往左第一本", "request_clarification"], ["左边书柜的下层请从右往左第二本", "approach", 83], ["向右移", "request_clarification"], ["算了", "reset"]],
+  [["确认无误，可以动手", "request_clarification"], ["帮忙递来《辞源》", "approach", 30], ["别抓，等我说确认再动手", "request_clarification"], ["不用拿了", "reset"]]
+]

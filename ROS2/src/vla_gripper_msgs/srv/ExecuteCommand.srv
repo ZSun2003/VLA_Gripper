@@ -1,0 +1,5 @@
+vla_gripper_msgs/TaskCommand command
+---
+bool accepted
+string message
+vla_gripper_msgs/TaskStatus status

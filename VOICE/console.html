@@ -1,0 +1,291 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>书架助手 · 语音取书</title>
+<style>
+:root{color-scheme:light;--paper:#f4f5f1;--ink:#162d2c;--muted:#59716e;--accent:#006755;--line:#d9e3dd;--mint:#d5f4e8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:13px;color:inherit;background:#e6eee9;padding:10px 17px;font-weight:600}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.48;cursor:default}button:focus-visible{outline:3px solid #40c4a9;outline-offset:3px}
+header,main{max-width:1360px;margin:auto;padding:0 4vw}header,.row,.logo,nav,.actions{display:flex;align-items:center;gap:12px}
+header{height:90px;justify-content:space-between}header button{background:transparent}nav{background:#e4eae5;padding:4px;gap:3px;border-radius:15px}
+nav button{font-size:14px;padding:7px 22px}nav button.active{background:white;box-shadow:0 2px 6px #21453512}
+.logo{font-weight:bold;font-size:21px;letter-spacing:1px}.logo svg{background:var(--accent);border-radius:12px;padding:7px}
+.row{justify-content:space-between}main{padding-bottom:30px}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr);gap:20px}
+h1,h2,h3,p{margin:0}h1{font-size:29px;font-weight:650;line-height:1.4}h2{font-size:19px}small,.note{font-size:13px;color:var(--muted)}
+.title{margin:19px 0 25px;flex-wrap:wrap}.title p{margin-top:6px}.panel{border:1px solid var(--line);border-radius:22px;padding:23px;background:#fff;overflow:hidden}
+.monitor{background:#162d2c;color:#fff;padding:0;align-self:start}.monitor .row{padding:18px 22px;font-size:14px}
+.pill{border-radius:99px;padding:5px 12px;background:#e1ebe6;color:#455f59;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.pill:before{content:"";background:#abbeb2;width:8px;height:8px;border-radius:100%}.on{background:var(--mint);color:#00534a}.on:before{background:#04966c}
+#pointer{position:absolute;z-index:2;transform:translate(-50%,-105%);font-size:26px;color:#70ffe2;filter:drop-shadow(0 1px 3px #062928);line-height:1} .screen{position:relative;aspect-ratio:16/9;display:grid;place-items:center;background:#1c3838;overflow:hidden}
+#camera{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}.status{padding:22px}#target{font-size:21px;font-weight:650;margin:6px 0}
+.monitor .note{color:#b3d2c9}#prompt{color:#cffbea}#stage{color:#abf0d9}progress{width:100%;display:block;height:4px;border:none;background:#456360;accent-color:#51d8b2}
+progress::-moz-progress-bar{background:#51d8b2}progress::-webkit-progress-bar{background:#456360}progress::-webkit-progress-value{background:#51d8b2}
+#history{overflow:auto;max-height:290px;min-height:152px;margin:20px 0;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.bubble{border-radius:14px;padding:12px 15px;background:#e4f4ec;max-width:92%;overflow-wrap:anywhere}
+.agent{align-self:flex-start;background:#f2f5f3}.actions{margin:13px 0 10px;flex-wrap:wrap}
+.primary{display:inline-flex;gap:11px;align-items:center;justify-content:center;background:var(--accent);color:white;min-height:53px;flex:1;min-width:135px}
+.hot{background:#9d432f}#micline{color:var(--accent);font-size:14px;font-weight:bold}.guide{margin-top:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:17px}
+.guide div{border-left:2px solid #99b8a9;padding-left:13px}.guide p{margin-top:6px}.hint{background:#ffe5d4;color:#873616;padding:13px 18px;border-radius:13px;margin-bottom:20px}
+.script{border-radius:18px;background:#e4f2eb;padding:38px 28px;margin:22px 0;min-height:192px;display:grid;align-content:center}
+#phrase{font:600 30px/1.6 "Noto Serif CJK SC",serif;margin-top:13px}.promptlist{max-height:544px;overflow-y:auto;scrollbar-width:thin;display:grid;gap:6px;margin-top:14px}
+.promptlist button{text-align:left;font-weight:450;font-size:14px;background:#f2f5f3;padding:10px 14px}
+.promptlist button.active{color:white;background:#195c50}.promptlist button.saved:before{content:"✓ ";font-weight:bold}
+audio{display:block;max-width:100%;margin-top:16px}#err{overflow-wrap:anywhere}.details{margin-top:22px}#result{margin-top:14px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}.dots{color:#95c5b9}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid,.guide{grid-template-columns:1fr}.logo{font-size:17px}nav button{padding:6px 10px}header{gap:6px;height:73px}header button{padding:8px}.title{margin:12px 0 17px}#history{min-height:70px}h1{font-size:24px}.panel:not(.monitor){padding:17px}}
+select,input{width:100%;font:inherit;color:var(--ink);background:#f6f8f6;border:1px solid #c7d7d1;border-radius:10px;padding:10px}
+#section{margin:14px 0 7px;font-weight:bold}
+#prompts{max-height:388px}
+#inspect{padding-top:13px}#inspect label{font-size:13px;color:var(--muted);display:block;margin:12px 0 6px}
+#take{width:auto;max-width:230px}#inspect audio{height:38px;margin:0;flex:1;min-width:156px}
+#profile{margin:8px 0;color:#235549}#reading{word-break:break-word}#fit{width:100%;margin:8px 0}
+#inspect .row{flex-wrap:wrap}#learned{font-size:12px;background:#e4f2eb;color:#195c50;padding:3px 8px;border-radius:6px}
+#guideProfile{margin:0 0 16px}
+#replay{background:#006755;color:#fff;min-width:170px}
+#replay.hot{background:#9d432f}
+#inspect .listenLevel{display:flex;align-items:center;gap:6px;margin:0;min-width:146px;flex:1}
+#level{min-width:65px;flex:1;accent-color:#006755;padding:0}
+#take{max-width:164px}
+#inspect details{margin-top:12px;color:var(--muted);font-size:13px}
+#inspect summary{cursor:pointer}
+#inspect details audio{width:100%;margin-top:8px}
+#frontView{padding:0;align-self:start}
+#frontView .row{padding:12px 18px;flex-wrap:wrap}
+#frontView .row button{font-size:13px;padding:7px 12px;color:#153e35;background:#d5f4e8}
+#frontView .note{color:#c6d9d5}
+#frontView .screen{aspect-ratio:16/9}
+#frontPhoto{display:block;width:100%}
+#frontPin{position:absolute;transform:translate(-50%,-2px);width:24px;height:24px;
+ filter:drop-shadow(0 1px 3px #000);pointer-events:none}
+#frontPin:before{content:"";display:block;clip-path:polygon(50% 0,100% 60%,68% 60%,68% 100%,32% 100%,32% 60%,0 60%);
+ width:100%;height:100%;background:#78ffe1}
+#rec.facing .script{padding:18px;margin:14px 0;min-height:155px}
+#rec.facing #phrase{font-size:clamp(20px,1.8vw,26px);margin:5px 0}
+#rec.facing #phrase.masked{font-size:20px}
+#rec.facing .title{margin:5px 0 16px}
+#rec.facing #readingHint:empty{display:none}
+#rec.facing #count{background:#d5f4e8;color:#00534a}
+#frontSteps{display:flex;gap:5px;justify-content:center;padding:6px 12px 17px;flex-wrap:wrap}
+#frontSteps button{width:34px;padding:4px 0;color:#c7e6da;background:#33504e;font-size:14px}
+#frontSteps button.saved{box-shadow:inset 0 -3px #70ffe2}
+#frontSteps button.active{background:#e3fff1;color:#163835}
+@media(min-width:851px){
+ #rec.facing .grid{grid-template-columns:minmax(0,1.65fr) minmax(378px,1fr);align-items:start}
+ #rec.facing #frontView{position:sticky;top:12px;grid-row:1/3}
+ #rec.facing #prompts{max-height:225px}
+}
+@media(max-width:850px){
+ #rec.facing .grid{gap:10px}
+ #rec.facing .script{min-height:auto;padding:10px;margin:8px 0}
+ #rec.facing .title{display:none}
+ #frontView .row{padding:8px 12px}
+ #frontSteps button{width:23px}
+}
+</style>
+<header><div class="logo"><svg width="39" height="39" viewBox="0 0 30 30" fill="none" stroke="#d6faea" stroke-width="3" stroke-linecap="round"><path d="M3 26H27M6 5V21M12 9V21M18 4L24 20"/></svg>书架助手</div>
+<nav><button id="liveBtn">语音取书</button><button id="recBtn">录制样本</button></nav><button id="exit">退出</button></header>
+<main>
+<div id="err" class="hint" hidden></div>
+<section id="live">
+<div class="row title"><div><h1>说出你想看的书</h1><p class="note">支持书名、位置、颜色和按兴趣推荐。机械臂会在抓取前等你确认。</p></div><span class="pill" id="link">正在连接 HPC</span></div>
+<div class="grid">
+<div class="panel monitor"><div class="row"><strong>Isaac Sim &nbsp; <span class="dots">/</span> &nbsp; 实时画面</strong><span id="stage">准备场景</span></div>
+<div class="screen"><span id="placeholder" class="dots">正在加载场景与轨迹…</span><img alt="HPC 机械臂回放画面" id="camera" hidden><b id="pointer" hidden>▼</b></div>
+<progress id="timeline" max="1" value="0"></progress><div class="status"><span id="speed" class="note"></span><div id="target">等待选书</div><p id="prompt">正在启动…</p></div></div>
+<div class="panel"><div class="row"><h2>指令记录</h2><small>OpenVLA v6</small></div>
+<div id="history" aria-live="polite"></div>
+<div id="micline"></div>
+<div class="actions"><button class="primary" id="start">开始说话</button><button id="reset">取消 / 复位</button></div>
+<div class="note">点击后可连续对话。运动中暂停收音，递书或取消后自动关闭。停止收音不会取消已批准的动作。</div><hr>
+<small>ReSpeaker XVF3800 · 本地中文识别<br>转写文本在你的 HPC 上分析，原音留在本地</small></div></div>
+<div class="guide"><div><b>01 &nbsp; 选书</b><p>“帮我拿一下战争与和平”</p><p class="note">也可以问“有没有适合推理迷的书”。</p></div>
+<div><b>02 &nbsp; 看清目标</b><p>“向右移一本”或“往左移”</p><p class="note">推荐不合适可说“换一本”。等出现“正在收音”再说。</p></div>
+<div><b>03 &nbsp; 确认取书</b><p>“确认抓取”或“就这个”</p><p class="note">暂时不拿可以说“等一下”，结束请说“取消”。</p></div></div>
+</section>
+<section id="rec" hidden>
+<div class="row title"><div><h1 id="recTitle">录一组你的声音</h1><p class="note" id="recIntro">只在本机保存，录音不会控制机械臂。可分多次完成。先录清晰的长句，核对文字后再学习。</p></div><span class="pill" id="count">0 / 9</span></div>
+<div class="grid">
+<div class="panel monitor" id="frontView" hidden>
+<div class="row"><h2>正面书架 · 用户视角</h2><button id="toggleExample" type="button">隐藏例句</button></div>
+<div class="screen"><img id="frontPhoto" alt="当前书架的正面相机图，上、中、下三层书脊"><span id="frontPin" hidden></span></div>
+<div class="row"><p class="note" id="frontCaption">箭头指向要描述的书。面向书架数左右，所有书都计入位置。</p></div>
+<div id="frontSteps" aria-label="切换方位与颜色练习"></div>
+</div>
+<div class="panel"><div class="row"><h2 id="step"></h2><span class="pill" id="recordState"></span></div>
+<div class="script"><small id="readmode">请朗读</small><div id="phrase"></div><small id="readingHint"></small></div>
+<p id="cue" aria-live="polite"></p>
+<div class="actions"><button class="primary" id="record">录制这句</button><button id="next">下一句</button></div>
+<div id="inspect" hidden><div class="row">
+<button id="replay" type="button">▶  用电脑扬声器回放</button>
+<label class="listenLevel">回放音量 <input id="level" type="range" min="5" max="100" step="5" value="40"><output id="levelText">40%</output></label>
+<select id="take" aria-label="选择录音版本"></select></div>
+<details id="otherPlayer"><summary>浏览器播放（跟随系统默认输出）</summary><audio id="player" controls preload="none"></audio></details>
+<p id="result"></p><small id="prosody"></small>
+<label for="actual">请核对你实际说的话。说法不同时请改写，可用标点标明停顿。</label>
+<input type="text" id="actual" maxlength="160" autocomplete="off">
+<small id="reading"></small>
+<div class="actions"><button class="primary" id="mark">核对并加入学习</button><button id="unmark">移出学习</button><span id="learned">已核对</span></div></div><hr>
+<p class="note">只有点击录制后才会打开麦克风。说完停约 2.5 秒自动保存。可反复重录，每次保留单独的 WAV 和识别结果。</p>
+<p class="note">保存位置 &nbsp; VOICE / recordings / 本次时间　·　下次打开可继续</p></div>
+<div class="panel"><div class="row"><h2>样本清单</h2><small id="groupCount"></small></div>
+<select id="section" aria-label="练习分组"></select><div class="promptlist" id="prompts"></div><hr>
+<h2>个人语音</h2><p id="profile" aria-live="polite"></p><p class="note" id="prosody"></p><button id="fit">更新个人模型</button>
+<p class="note">至少核对 3 句清晰长句。程序在本机学习声线、停顿和常见误听。修改已核对的内容后需重新更新。不会学习批准口令。</p></div>
+</div></section></main>
+<script>
+const $=id=>document.getElementById(id), set=(id,v)=>{$(id).textContent=v};
+let s=null,rec=false,chosen=0,lastFrame=0,clip="",hist="",list="",closed=false,lastOK=Date.now(),manualErr="";
+let selectedFile="",takesKey="",priorChoice=-1;
+let maskExample=false;
+$("frontPhoto").onload=()=>{$("frontPin").hidden=false};
+$("frontPhoto").onerror=()=>{set("frontCaption","相机图未通过校验，请重新检查本机书架图。");$("frontPin").hidden=true};
+$("toggleExample").onclick=()=>{maskExample=!maskExample;render()};
+const say=m=>({opening:"正在打开麦克风…",listening:"正在收音，请说话",speech:"听到了，说完后稍停",decoding:"正在识别…",off:"麦克风已关闭"}[m]||"");
+function tab(on){if(!on&&s?.playing)act("stop_replay");rec=on;$("rec").hidden=!rec;$("live").hidden=rec;
+$("liveBtn").classList.toggle("active",!rec);$("recBtn").classList.toggle("active",rec);if(s)render()}
+async function act(op,index,key,text,volume){manualErr="";try{
+ const response=await fetch("control",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op,index,key,text,volume})});
+ const result=await response.json();if(result.error){manualErr=result.error}
+ if(op==="exit"&&result.ok){closed=true;document.body.textContent="控制台已退出，麦克风已关闭。可以关闭此页面。"}
+}catch(e){manualErr="本地服务未连接"}}
+$("recBtn").onclick=()=>tab(true);$("liveBtn").onclick=()=>tab(false);
+$("start").onclick=()=>act(s.armed?"stop":"start");$("reset").onclick=()=>act("reset");$("exit").onclick=()=>act("exit");
+$("level").oninput=()=>set("levelText",$("level").value+"%");
+$("replay").onclick=async()=>{
+ $("player").pause();$("replay").disabled=true;
+ await act(s.playing?"stop_replay":"replay",chosen,clip,undefined,Number($("level").value));
+};
+$("player").onplay=()=>{if(s.busy||s.armed){$("player").pause();return}if(s.playing)act("stop_replay")};
+$("record").onclick=()=>{$("player").pause();act(s.busy?"stop":"record",chosen)};
+$("section").onchange=()=>{const group=$("section").value;const rest=s.sections.findIndex((t,i)=>t===group&&!s.clips.some(c=>c.index===i));chosen=rest<0?s.sections.indexOf(group):rest;render()};
+$("take").onchange=()=>{selectedFile=$("take").value;render()};
+$("mark").onclick=()=>{if(!$("actual").value.trim()){manualErr="请填写你实际说出的内容";render();return}act("mark",chosen,clip,$("actual").value.trim())};
+$("unmark").onclick=()=>act("mark",chosen,clip,"");
+$("fit").onclick=()=>{if(!s.busy){$("player").pause();act("fit")}};
+$("next").onclick=()=>{
+ if(s.sections[chosen]===s.front_group)chosen=s.front_start+(chosen-s.front_start+1)%s.front_points.length;
+ else if(s.sections[chosen]===s.title_group)chosen=s.sections[chosen+1]===s.title_group?chosen+1:s.sections.indexOf(s.title_group);
+ else chosen=(chosen+1)%s.prompts.length;
+ render()};
+function render(){
+ const busy=s.busy, waiting=s.phase==="held", error=manualErr||s.error;
+ $("err").hidden=!error;set("err",error);
+ $("recBtn").disabled=busy||s.armed||["playing","thinking","held"].includes(s.phase);
+ $("liveBtn").disabled=busy;
+ if(rec){
+  const done=new Set(s.clips.map(c=>c.index)),group=s.sections[chosen],profile=s.profile;
+  const facing=group===s.front_group;
+  $("rec").classList.toggle("facing",facing);$("frontView").hidden=!facing;
+  set("recTitle",facing?"看图录音 · 方位与颜色":"录一组你的声音");
+  set("recIntro",facing?"看箭头，用平时的说法描述书架、层、位置和颜色。录音只保存在本机，不会控制机械臂。":"只在本机保存，录音不会控制机械臂。可分多次完成。先录清晰的长句，核对文字后再学习。");
+  if(facing){
+    if(!$("frontPhoto").hasAttribute("src"))$("frontPhoto").src="front.png";
+    const [x,y]=s.front_points[chosen-s.front_start];
+    $("frontPin").style.left=x*100+"%";$("frontPin").style.top=y*100+"%";
+    set("toggleExample",maskExample?"显示例句":"隐藏例句");
+  }
+  const signature=chosen+"/"+s.clips.length+"/"+busy+"/"+profile.count;
+  if(!$("section").options.length)for(const k of new Set(s.sections))$("section").add(new Option(k+"　·　"+s.sections.filter(v=>v===k).length+" 句",k));
+  $("section").disabled=busy;$("section").value=group;
+  if(list!==signature){
+    list=signature;$("prompts").replaceChildren();
+    s.prompts.forEach((t,i)=>{if(s.sections[i]!==group)return;const b=document.createElement("button");b.textContent=(i+1)+"　"+t;b.className=(i===chosen?"active ":"")+(done.has(i)?"saved":"");b.disabled=busy;b.onclick=()=>{chosen=i;render()};$("prompts").append(b)});
+    let n=s.sections.filter((v,i)=>v===group&&done.has(i)).length;
+    set("groupCount","本组已录 "+n+" 句");
+    if(facing){
+      $("frontSteps").replaceChildren();
+      s.front_points.forEach((_,j)=>{
+        const i=s.front_start+j,b=document.createElement("button");b.textContent=j+1;
+        b.className=(i===chosen?"active ":"")+(done.has(i)?"saved":"");b.disabled=busy;
+        b.setAttribute("aria-label","第 "+(j+1)+" 句"+(done.has(i)?"，已录":""));
+        b.setAttribute("aria-pressed",String(i===chosen));
+        b.onclick=()=>{chosen=i;render()};$("frontSteps").append(b)
+      })
+    }
+    if(priorChoice!==chosen){if(!facing)$("prompts").querySelector(".active")?.scrollIntoView({block:"nearest"});priorChoice=chosen}
+  }
+  set("count",done.size+" / "+s.prompts.length+" 已录");set("step","第 "+(chosen+1)+" 句");set("phrase",s.prompts[chosen]);
+  const special={1:"从右数（shǔ）",9:"爱因斯坦传（zhuàn）",10:"传（zhuàn）记",12:"白夜行（xíng） · 传（chuán）给我",13:"还（hái）没 · 无人生还（huán）",14:"数（shù）学",15:"第三卷（juàn）"};
+  set("readingHint",special[chosen]||s.hints[chosen]||"");
+  set("readmode",group==="自由表达"?"请按提示自由说":"请朗读");
+  if(group===s.title_group){
+    let start=s.sections.indexOf(group),total=s.sections.filter(v=>v===group).length;
+    set("recTitle","补录新书名");
+    set("recIntro","前 9 句是新书名，后 6 句可选。按平时的语速读，遇到卷号或年份可以停顿。录音只保存在本机，不会控制机械臂。");
+    set("count","本组已录 "+s.sections.filter((v,i)=>v===group&&done.has(i)).length+" / "+total);
+    set("step","第 "+(chosen-start+1)+" 句");
+    set("readmode",chosen-start<9?"新书名 · 自然朗读":"补充读法 · 可选");
+  }
+  $("phrase").classList.toggle("masked",facing&&maskExample);
+  if(facing){
+    const n=s.front_points.filter((_,j)=>done.has(s.front_start+j)).length;
+    set("count","本组已录 "+n+" / "+s.front_points.length);
+    set("step","第 "+(chosen-s.front_start+1)+" 句");
+    set("readmode",maskExample?"自由描述":"例句 · 也可以换个说法");
+    if(maskExample){set("phrase","请用方位和颜色描述箭头指向的书。");set("readingHint","")}
+  }
+  set("recordState",s.asr?say(s.mic):"正在加载识别模型");$("recordState").classList.toggle("on",busy&&!s.learning);
+  set("record",busy&&!s.learning?"停止，不保存":done.has(chosen)?"再录一次":"录制这句");$("record").disabled=!s.asr||!!s.learning;
+  $("record").classList.toggle("hot",busy&&!s.learning);$("next").disabled=busy;
+  set("cue",s.learning|| (busy?say(s.mic):done.has(chosen)?"录音已保存。回听后核对文字，加入本地学习。":"点击录制，等出现“正在收音”再开口。"));
+  set("profile",s.learning||("已核对 "+profile.count+" 条"+(profile.trained?"　·　已学习 "+profile.trained+" 条，停顿 "+profile.tail+" 秒，发音样本 "+profile.patterns+" 条，纠错 "+profile.learned+" 条":profile.dirty?"　·　待更新":"　·　尚未学习")));
+  const style=profile.prosody;
+  set("prosody",style?.tempo?"已分析 "+style.names+" 条人名或地名、"+style.repeat.pairs+" 组重复音。书名听不清时以 "+style.tempo+" 倍速复核，弱音最多提升 "+style.gain_db+" dB。":"");
+  $("fit").disabled=busy||profile.count<3;
+  const takes=s.clips.filter(c=>c.index===chosen);
+  const takeKey=chosen+"/"+takes.length;
+  if(takesKey!==takeKey){takesKey=takeKey;selectedFile=takes.at(-1)?.file||"";$("take").replaceChildren();
+    takes.forEach((c,i)=>$("take").add(new Option("第 "+(i+1)+" 次录音",c.file)));$("take").value=selectedFile}
+  const latest=takes.find(c=>c.file===selectedFile);
+  $("inspect").hidden=!latest;
+  if((latest?.file||"")!==clip){if(s.playing&&s.playing===clip)act("stop_replay");clip=latest?.file||"";$("player").pause();
+    if(clip){$("player").src="clip/"+clip;$("actual").value=latest.verified||(group==="自由表达"||facing?latest.text:s.prompts[chosen]);
+      set("result","识别为「"+(latest.text||"未识别")+"」"+(latest.command!==latest.text?"，校正为「"+latest.command+"」":"")+([6,7].includes(chosen)?latest.affirmed?" · 确认校验通过":" · 未通过，请重录":""));
+      set("prosody",latest.seconds+" 秒　·　句中停顿 "+(latest.timing?.gaps?.join(" / ")||"无")+(latest.timing?.gaps?.length?" 秒":""))}}
+  if(latest){
+    const active=s.playing===clip;
+    set("replay",active?"■  停止回放":"▶  用电脑扬声器回放");
+    $("replay").classList.toggle("hot",active);
+    $("replay").disabled=busy||s.armed;$("level").disabled=!!s.playing;
+    $("learned").hidden=!latest.verified;$("unmark").hidden=!latest.verified;
+    set("mark",latest.verified?"更新核对内容":"核对并加入学习");
+    set("reading",latest.verified?"参考读音　"+latest.reading:"");
+    for(const id of ["mark","unmark","actual","take"])$(id).disabled=busy;
+  }
+  return;
+ }
+ $("player").pause();
+ $("pointer").hidden=!waiting||!s.pointer;
+ if(waiting&&s.pointer){$("pointer").style.left=s.pointer[0]*100+"%";$("pointer").style.top=s.pointer[1]*100+"%"}
+ set("link",s.hpc?"HPC 已连接":s.phase==="offline"?"已断开":"正在连接 HPC");$("link").classList.toggle("on",s.hpc);
+ if(s.frame&&s.frame!==lastFrame){lastFrame=s.frame;$("camera").src="frame?v="+s.frame;$("camera").hidden=false;$("placeholder").hidden=true}
+ set("stage",waiting?"等待确认":s.phase==="done"?"递书完成":s.stage||"待命");
+ $("timeline").value=s.ratio||0;set("speed","已记录的 IK 轨迹　·　"+s.speed+"×");
+ set("target",s.label||"等待选书");set("prompt",s.message||s.status);
+ set("micline",!s.asr?"正在加载本地语音识别…":s.armed&&!s.busy?"已暂停收音，等待到位":say(s.mic));
+ $("start").disabled=!s.armed&&(!s.can_speak||!s.asr||!s.hpc);set("start",s.armed?"停止收音":"开始说话");$("start").classList.toggle("hot",s.armed);
+ $("reset").disabled=!s.can_speak||s.busy&&!s.armed;
+ let h=JSON.stringify(s.history);
+ if(hist!==h){hist=h;let box=$("history");box.replaceChildren();
+ const rows=s.history.length?s.history:[{text:"点“开始说话”，看到“正在收音”后说出想看的书。",agent:true}];
+ rows.forEach(r=>{let el=document.createElement("div");el.className="bubble"+(r.agent?" agent":"");el.textContent=r.text;box.append(el)});box.scrollTop=box.scrollHeight}
+}
+async function tick(){
+ try{let d=await (await fetch("state",{cache:"no-store"})).json();
+ if(!s){s=d;chosen=(location.hash==="#latest"&&d.clips.length)?d.clips.at(-1).index:Math.max(0,d.prompts.findIndex((p,i)=>!d.clips.some(c=>c.index===i)));
+ if(location.hash==="#front"&&d.record_only){
+   const missing=d.front_points.findIndex((_,i)=>!d.clips.some(c=>c.index===d.front_start+i));
+   chosen=d.front_start+Math.max(0,missing);
+ }
+ if(location.hash==="#titles"&&d.record_only){
+   const rest=d.sections.findIndex((g,i)=>g===d.title_group&&!d.clips.some(c=>c.index===i));
+   chosen=rest<0?d.sections.indexOf(d.title_group):rest;
+ }
+ $("liveBtn").hidden=d.record_only;tab(d.record_only)}else{s=d;render()}lastOK=Date.now()
+ }catch(e){if(Date.now()-lastOK>3000){set("err","本地服务已断开");$("err").hidden=false}}
+ if(!closed)setTimeout(tick,s?.phase==="playing"?58:s?.busy||s?.playing?180:450)
+}
+window.addEventListener("pagehide",()=>{if(s&&(s.busy||s.armed||s.playing))fetch("control",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"stop"})}).catch(()=>{})});
+tick();
+</script></html>

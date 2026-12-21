@@ -1,0 +1,30 @@
+string task_id
+string policy_profile
+string[] target_ids
+uint32 seed
+bool record_video
+string output_directory
+string tolerance_profile
+# 0 表示完整规划到阶段目标；不再截断为固定前瞻长度
+uint32 replan_horizon
+# 当前控制器固定每 10 个物理帧从实际状态重新规划完整路径
+uint32 replan_execute
+---
+bool success
+string message
+string output_directory
+string episode_json
+string video_path
+string[] artifact_paths
+string[] completed_stages
+geometry_msgs/Point book_center_world
+float64 book_center_error_m
+uint32 successful_episodes
+uint32 total_episodes
+---
+string task_id
+string target_id
+string stage
+uint32 physics_frame
+float64 progress
+string detail

@@ -1,0 +1,49 @@
+{
+  "resolution_width": 2560,
+  "resolution_height": 1440,
+  "frame_rate_hz": 15.0,
+  "focal_length_mm": 18.0,
+  "external_focal_length_mm": 12.0,
+  "horizontal_aperture_mm": 20.955,
+  "vertical_aperture_mm": 11.784375,
+  "clipping_range_m": [0.02, 5.0],
+  "stereo_baseline_m": 0.05,
+  "rigs": [
+    "top_north",
+    "top_east",
+    "top_south",
+    "top_west"
+  ],
+  "optical_frames_per_rig": ["rgb", "depth_left", "depth_right"],
+  "down_rgbd": {
+    "mount_m": [0.06, 0.0, 0.0806],
+    "focal_length_mm": 18.0,
+    "resolution": [360, 640],
+    "active_optical_aim": true,
+    "mechanical_gimbal_simulated": false
+  },
+  "lidar": {
+    "backend": "physx_raycast",
+    "raycast_azimuth_columns": 256,
+    "raycast_elevation_rows": 64,
+    "mounts_m": {"up": [-0.06, 0.0, 0.0806]},
+    "azimuth_fov_deg": 60.0,
+    "elevation_fov_deg": 30.0,
+    "azimuth_columns": 512,
+    "elevation_rows": 128,
+    "frame_rate_hz": 15.0,
+    "near_range_m": 0.02,
+    "far_range_m": 0.8,
+    "range_resolution_m": 0.0001,
+    "range_accuracy_m": 0.0,
+    "active_optical_aim": true,
+    "mechanical_gimbal_simulated": false,
+    "angular_error_std_deg": 0.0,
+    "book_thickness_range_m": [0.02, 0.07],
+    "grasp_spine_z_m": -0.036,
+    "finger_pad_y_range_m": [0.0, 0.017],
+    "synthetic_precision_not_hardware_calibration": true,
+    "book_spine_material": {"base": "paper", "attributes": ["retroreflective"], "cover_material_changed": false}
+  },
+  "notes": "Shelf RGB-D and the hand down RGB-D are used for alignment. During alignment, down RGB-D uses active optical aiming from the current RGB-D book estimate while keeping its calibrated mount position; it returns to the mount orientation outside alignment, and no mechanical gimbal is simulated. The hand up lidar used for thickness is enabled only after the finger pad is parallel to the book face; an optional environment-mapping scan may create it earlier without producing a grasp thickness measurement. Precise thickness and grasp depth use the physx_raycast backend: high-resolution collision ray casts return actual hit distances and rigid-body paths, not colors or scene thickness truth. This is an ideal geometric sensor backend, not a hardware calibration claim. Up lidar keeps its calibrated mount position and uses active optical aiming from the RGB-D spine estimate; a mechanical gimbal is not simulated."
+}

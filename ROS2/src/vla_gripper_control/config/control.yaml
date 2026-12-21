@@ -1,0 +1,70 @@
+task_manager:
+  ros__parameters:
+    scene_manifest: ""
+    target_frame: base_link
+    pregrasp_distance: 0.40
+    coordinate_action: /vla/move_coordinate
+    task_action: /vla/execute_task
+    move_duration: 4.0
+    action_timeout: 45.0
+    task_timeout: 7200.0
+    use_rgbd_targets: false
+
+expert_task_server:
+  ros__parameters:
+    project_root: ""
+    output_root: ""
+    python_executable: ""
+    ld_preload: /usr/lib/x86_64-linux-gnu/libstdc++.so.6:/usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+    task_timeout: 7200.0
+
+model_frames:
+  ros__parameters:
+    base_frame: base
+    base_alias_frame: base_link
+    gripper_frame: gripper
+    tcp_frame: gripper_tcp
+    tcp_translation: [0.0, 0.0, 0.1539]
+
+rgbd_target:
+  ros__parameters:
+    scene_manifest: ""
+    scene_frame: world
+    rgb_topic: /camera/rgb/image_raw
+    depth_topic: /camera/depth/image_raw
+    camera_info_topic: /camera/rgb/camera_info
+    pregrasp_distance: 0.40
+    roi_padding_px: 12.0
+    depth_tolerance: 0.08
+    dimension_tolerance: 0.08
+    max_plane_rms: 0.02
+
+physical_state:
+  ros__parameters:
+    joint_state_topic: /joint_states
+    base_frame: base_link
+    tcp_frame: gripper_tcp
+    filter_alpha: 0.25
+
+moveit_coordinate:
+  ros__parameters:
+    group_name: arm
+    joint_names: [lift_joint, joint1, joint2, joint3, joint4, joint5, gripper_joint]
+    ik_link_name: gripper_tcp
+    target_frame: base_link
+    joint_state_topic: /joint_states
+    ready_point: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    ik_timeout: 3.0
+    planning_time: 5.0
+    result_timeout: 45.0
+    velocity_scaling: 0.25
+    acceleration_scaling: 0.25
+
+trajectory_bridge:
+  ros__parameters:
+    trajectory_action: /rebotarm_controller/follow_joint_trajectory
+    allowed_joints: [lift_joint, joint1, joint2, joint3, joint4, joint5, gripper_joint]
+    joint_names: [lift_joint, joint1, joint2, joint3, joint4, joint5, gripper_joint]
+    lower_limits: [0.0, -6.283185307179586, -2.0943951023931953, -1.0471975511965976, -1.5707963267948966, -1.5707963267948966, -6.283185307179586]
+    upper_limits: [0.5, 6.283185307179586, 2.0943951023931953, 3.141592653589793, 1.8325957145940461, 1.5707963267948966, 6.283185307179586]
+    result_timeout: 60.0

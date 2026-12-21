@@ -1,0 +1,10 @@
+# Local microphone and Mandarin ASR. Use a compatible PyTorch build.
+numpy
+scipy
+soundfile
+Pillow
+pypinyin
+paramiko
+torch
+torchaudio
+funasr

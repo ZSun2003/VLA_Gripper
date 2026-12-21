@@ -1,0 +1,15 @@
+string target_id
+std_msgs/Header header
+geometry_msgs/PoseStamped target_pose
+geometry_msgs/PoseStamped center_pose
+geometry_msgs/PoseStamped pregrasp_pose
+geometry_msgs/PoseStamped spine_pose
+float64 length
+float64 height
+float64 setback
+float64 plane_rms
+uint32 spine_points
+uint32 back_points
+uint32 front_points
+bool valid
+string detail

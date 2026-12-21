@@ -1,0 +1,6 @@
+# CPU geometry, plotting and unit tests. Isaac Sim is installed separately.
+numpy
+scipy
+Pillow
+matplotlib
+opencv-python

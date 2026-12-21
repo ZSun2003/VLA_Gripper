@@ -1,0 +1,367 @@
+<?xml version="1.0"?>
+<!--
+  ============================================================================
+  VLA Gripper 机械臂 URDF (用于 NVIDIA Isaac Sim 导入)
+  装配顺序: base -> lift -> link1 -> link2 -> link3 -> link4 -> link5
+            -> gripper -> finger_left / finger_right
+            -> gripper -> lidar_up / rgbd_down
+  网格文件: 与本文件同目录下的 STL_files/ 文件夹, 单位 already 为米 (m)。
+  ============================================================================
+  重要说明:
+  1. 各 link 的 visual 使用对应 STL 的局部坐标系，不重复叠加关节 origin；
+     零部件的装配位置与姿态以各 joint 的 origin 为准。finger 的 collision
+     使用三段盒，完整覆盖 Finger_module_2 的实体和橡胶接触面，其余零件使用 STL。
+     新手指局部原点为橡胶接触面中心，接触面法向为局部 -Y。
+  2. 关节轴 axis 目前按常见机械臂布局假设 (lift 沿 z 直线运动, link1 绕 z
+     旋转, link2/3/4 绕 y 俯仰, link5 绕 x 旋转), 请按实际情况核对。
+  3. 两只手指使用同一个 Finger_module_2.STL: finger_left 坐标系与其他零件
+     对齐; finger_right 绕 z 轴旋转 180° (rpy="0 0 pi"), 使其局部 x/y 轴
+     反向从而实现对夹，同时保持 z 轴方向不变。
+  4. URDF 未提供有效质量/惯量；局部物理采集器通过 link_density=1200 kg/m3
+     和碰撞几何估计动态 finger 的质量。上游机械臂按 FK 动画驱动，finger 和书本
+     保留 9.81 m/s2 重力与局部动力学。密度是仿真假设，不是实机标定。
+     书架、地面和书本不在本 URDF 中定义。
+  5. 所有可动关节使用 1.0e12 的有限 effort 近似理想电机，并加入
+     damping=0.1 作为非零占位值，可按控制需求调整。
+  6. 所有 link 保留碰撞体。导入时需启用 Self Collision；仅父子直连零件
+     不碰撞，其余机械臂零件及书架/物体均保留碰撞，不添加额外过滤。
+  ============================================================================
+  快捷启动 Isaac Sim (复制以下两行到终端执行):
+    source .venv/bin/activate
+    isaacsim
+
+  启动后选择 File -> Import -> URDF, 导入:
+    Gripper_models/vla_gripper_arm.urdf
+  URDF 已通过 world_to_base 固定底座，无需重复勾选 "Fix Base Link";
+  检查时勾选 "Self Collision" 启用内部碰撞。
+
+     source .venv/bin/activate
+     python -m IK_controller.Manual_Ctrl
+
+  查看双激光雷达的扫描范围 (在项目根目录运行):
+    source .venv/bin/activate
+    python -m Gripper_models.View_Cameras
+  ============================================================================
+-->
+<robot name="vla_gripper_arm">
+
+  <!-- ============================ 底座 base ============================ -->
+  <link name="base">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Base.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Base.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ============================ 升降 lift ============================ -->
+  <link name="lift">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Lift_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Lift_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="lift_joint" type="prismatic">
+    <parent link="base"/>
+    <child link="lift"/>
+    <origin xyz="0 0 -0.59" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="0.5" effort="1.0e12" velocity="0.2"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ============================ link1 ============================ -->
+  <link name="link1">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link1_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link1_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint1" type="revolute">
+    <parent link="lift"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.6995" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="1.0e12" velocity="1.0"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ============================ link2 ============================ -->
+  <link name="link2">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link2_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link2_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0.02 0.033 0.0764" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0943951023931953" upper="2.0943951023931953" effort="1.0e12" velocity="1.0"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ============================ link3 ============================ -->
+  <link name="link3">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link3_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link3_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0 -0.0065 0.236" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.0471975511965976" upper="3.141592653589793" effort="1.0e12" velocity="1.0"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ============================ link4 ============================ -->
+  <link name="link4">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link4_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link4_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="-0.07274613392 0.0045 0.228" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5707963267948966" upper="1.8325957145940461" effort="1.0e12" velocity="1.0"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ============================ link5 ============================ -->
+  <link name="link5">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link5_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Link5_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="-0.0475 -0.03075 0.087" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.5707963267948966" upper="1.5707963267948966" effort="1.0e12" velocity="1.5"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ========================== 夹爪 gripper ========================== -->
+  <link name="gripper">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Gripper_module.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Gripper_module.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="gripper_joint" type="revolute">
+    <parent link="link5"/>
+    <child link="gripper"/>
+    <origin xyz="0.048 0 0.0335" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.283185307179586" upper="6.283185307179586" effort="1.0e12" velocity="1.0"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ======================= 手指 finger_left ======================= -->
+  <link name="finger_left">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Finger_module_2.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision name="finger_base_collision">
+      <origin xyz="0.0174096974 -0.0149996681 -0.0758" rpy="0 0 0"/>
+      <geometry><box size="0.012002252 0.089999335 0.006"/></geometry>
+    </collision>
+    <collision name="finger_shaft_collision">
+      <origin xyz="0 0.015 -0.0639" rpy="0 0 0"/>
+      <geometry><box size="0.03844 0.03 0.0178"/></geometry>
+    </collision>
+    <collision name="finger_tip_collision">
+      <origin xyz="0 0.0085 0" rpy="0 0 0"/>
+      <geometry><box size="0.07844 0.017 0.11"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="finger_left_joint" type="prismatic">
+    <parent link="gripper"/>
+    <child link="finger_left"/>
+    <origin xyz="0 0.0552 0.1539" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.05" upper="0.0" effort="1.0e12" velocity="0.1"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <!-- ======================= 手指 finger_right ======================= -->
+  <link name="finger_right">
+    <inertial>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="STL_files/Finger_module_2.STL" scale="1 1 1"/>
+      </geometry>
+    </visual>
+    <collision name="finger_base_collision">
+      <origin xyz="0.0174096974 -0.0149996681 -0.0758" rpy="0 0 0"/>
+      <geometry><box size="0.012002252 0.089999335 0.006"/></geometry>
+    </collision>
+    <collision name="finger_shaft_collision">
+      <origin xyz="0 0.015 -0.0639" rpy="0 0 0"/>
+      <geometry><box size="0.03844 0.03 0.0178"/></geometry>
+    </collision>
+    <collision name="finger_tip_collision">
+      <origin xyz="0 0.0085 0" rpy="0 0 0"/>
+      <geometry><box size="0.07844 0.017 0.11"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="finger_right_joint" type="prismatic">
+    <parent link="gripper"/>
+    <child link="finger_right"/>
+    <origin xyz="0 -0.0552 0.1539" rpy="0 0 3.141592653589793"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.05" upper="0.0" effort="1.0e12" velocity="0.1"/>
+    <dynamics damping="0.1"/>
+    <mimic joint="finger_left_joint" multiplier="1.0" offset="0.0"/>
+  </joint>
+
+  <!-- up 高精度激光雷达与 down RGB-D 均固定在 gripper 上。
+       up 位于 [-0.06, 0, 0.0806] m，射线局部 +X 对准 gripper 局部 +Z。
+       down 位于 [0.06, 0, 0.0806] m，光学局部 +Z 对准 gripper 局部 +Z。
+       down 与书架 RGB-D 用于对齐；up 仅在书面平行后启用。 -->
+  <link name="lidar_up_link"/>
+  <joint name="lidar_up_mount_joint" type="fixed">
+    <parent link="gripper"/>
+    <child link="lidar_up_link"/>
+    <origin xyz="-0.06 0 0.0806" rpy="0 -1.5707963267948966 0"/>
+  </joint>
+  <link name="rgbd_down_link"/>
+  <joint name="rgbd_down_mount_joint" type="fixed">
+    <parent link="gripper"/>
+    <child link="rgbd_down_link"/>
+    <origin xyz="0.06 0 0.0806" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============================ 世界 world ============================ -->
+  <link name="world"/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base"/>
+    <origin xyz="0 0 1.03" rpy="0 0 0"/>
+  </joint>
+
+</robot>

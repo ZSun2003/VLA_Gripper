@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>书架助手 · 语音取书演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#162d28;font:16px/1.6 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}button{font:inherit;cursor:pointer;color:inherit;border:none;background:none}
+button:disabled{cursor:default;opacity:.58}button:focus-visible{outline:3px solid #cf8540;outline-offset:4px}
+header,main,footer{max-width:1500px;width:94%;margin:auto}header,footer,.between,.step,.sub{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:82px;border-bottom:1px solid #d4dad4}.brand{display:flex;align-items:center;gap:14px;font-size:21px;font-weight:700}.mark{display:flex;padding:9px;border-radius:12px;color:#ffefcd;background:#1d5447}
+small,.micro,footer{font-size:14px;color:#5b6d67}.badge{font-size:14px;display:flex;align-items:center;gap:9px}.badge:before{content:"";width:9px;height:9px;border-radius:100%;background:#d3a04a}.badge.on:before{background:#1d8762;box-shadow:0 0 0 4px #deebe2}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(335px,1fr);gap:clamp(20px,2.8vw,48px);margin:clamp(22px,4vh,50px) auto 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.05vw,34px);letter-spacing:.01em}
+.viewer{align-self:start}.screen{position:relative;aspect-ratio:16/9;margin:18px 0 14px;background:#192923;overflow:hidden;border-radius:16px}
+#view{width:100%;height:100%;object-fit:contain;display:block}
+#arrow{position:absolute;transform:translate(-50%,-115%);padding:5px 15px;border-radius:7px;background:#fee3a1;box-shadow:0 2px 12px #0006;font-weight:700;font-size:clamp(12px,1.15vw,18px);line-height:1.45;white-space:nowrap}
+#arrow:after{content:"";position:absolute;left:50%;top:98%;margin-left:-7px;border:7px solid transparent;border-top:9px solid #fee3a1}
+#state{font-size:19px;font-weight:600}#stage{color:#366c5e}.small{font-size:14px;color:#5b6d67}
+aside{border:1px solid #e4e7df;border-radius:20px;background:white;box-shadow:0 8px 25px #13231705;padding:clamp(19px,2.1vw,34px);align-self:start}
+#series{color:#276b58;font-weight:700;font-size:15px}.segments{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0 22px}.segments i{height:5px;background:#e6ebe5;border-radius:6px}.segments i:nth-child(3){margin-right:8px}i.past{background:#266653}i.now{background:#db923d}
+#prompt{font-size:clamp(22px,2vw,32px);line-height:1.54;min-height:3.3em;font-weight:650;text-wrap:pretty;margin:7px 0 11px}
+#action{width:100%;border-radius:12px;background:#175644;color:white;padding:15px 8px;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;margin:19px 0 8px}
+#action:not(:disabled):hover{background:#0c4235}#action.active{background:#af412c}
+#hint,#error{font-size:15px;min-height:3.2em}#hint{color:#5b6d67}#error{color:#a53626}#heard{font-weight:500;overflow-wrap:anywhere}#take{border-top:1px solid #e4e7df;margin-top:16px;padding-top:13px}audio{width:100%;height:33px;margin-top:8px}
+#reset,#exit{font-size:14px;padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+footer{padding:15px 0 23px;border-top:1px solid #d4dad4}.sub{justify-content:start;gap:24px}.pill{border-radius:6px;background:#e3eae3;color:#305a4d;font-size:13px;padding:5px 11px}.viewer .small{margin-top:7px}
+[hidden]{display:none!important}@media(max-width:840px){main{grid-template-columns:1fr}header{height:63px}.brand{font-size:17px}.screen{margin-top:8px}aside{padding:17px}.segments{margin:8px 0}#prompt{min-height:0}#action{margin-top:8px}footer{flex-wrap:wrap}}
+</style>
+<header>
+<div class="brand"><span class="mark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4v14m5-14v14m5-13 4 13m-15 3h20M18 4l4 14"/></svg></span>书架助手</div>
+<div class="sub"><div id="conn" class="badge">正在连接仿真</div><button id="exit">结束演示</button></div>
+</header>
+<main>
+<section class="viewer">
+<div class="between"><h1>语音取书演示</h1><span class="pill" id="feed">正面书架 · 用户视角</span></div>
+<div class="screen"><img id="view" alt="书架与机械臂" src="front.png"><span id="arrow" hidden></span></div>
+<div class="between"><p id="state">正在准备书架视图</p><span id="stage"></span></div>
+<p class="small" id="info">每次到位后机械臂都会停下，等你说下一句。</p>
+</section>
+<aside>
+<div class="between"><span id="series">01　向左微调</span><small id="counter">第 1 / 6 句</small></div>
+<div class="segments" id="seq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="between"><span class="small" id="instruction">请读这一句</span><button id="reset" disabled>重来本段</button></div>
+<h2 id="prompt">我想要正面书架的，嗯，最顶层左边的蓝色的书</h2>
+<button id="action" disabled><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span id="button">准备中</span></button>
+<div aria-live="polite"><p id="hint">正在加载本地中文识别和 HPC 仿真。</p><p id="error" hidden></p></div>
+<section id="take" hidden><div class="between"><small>刚才听到</small><button id="speaker" style="font-size:14px;color:#1c6851;font-weight:600">用电脑扬声器重听</button></div><p id="heard"></p><details id="browserAudio" class="small"><summary>浏览器播放</summary><audio controls id="replay" preload="none"></audio></details></section>
+</aside>
+</main>
+<footer><span>ReSpeaker XVF3800　·　录音保存在本机，HPC 仅接收指令文本和确认状态</span><span>OpenVLA　/　Isaac Sim　·　已验证 IK 轨迹</span></footer>
+<script>
+const el=id=>document.getElementById(id);
+let last=0,clip=null,model=null,exiting=false,posting=false,bad=0;
+const prompts=['按方位和颜色选书','改到左边相邻的一本','确认后抓取并递出','按书名选书','放弃当前目标，改选另一本','确认后抓取并递出'];
+function paint(d){
+ model=d;
+ const i=d.step,ready=d.asr&&d.hpc&&d.can_speak&&!d.busy;
+ const moving=d.phase==='playing',hearing=d.mic==='speech'||d.mic==='listening',complete=i===6;
+ const act=el('action'),reset=el('reset');
+ el('conn').classList.toggle('on',!!(d.asr&&d.hpc));
+ el('conn').textContent=d.hpc&&d.asr?'仿真已连接':d.phase==='offline'?'连接中断':'正在准备';
+ el('series').textContent=complete?'两段演示已完成':i<3?'01　向左微调':'02　重置任务';
+ el('counter').textContent=complete?'6 / 6 句':'第 '+(i+1)+' / 6 句';
+ Array.from(el('seq').children).forEach((s,j)=>s.className=j<i?'past':j===i?'now':'');
+ el('instruction').textContent=complete?'已完成递书':prompts[i];
+ el('prompt').textContent=complete?'《马克思传》和《量子力学》均已递出':d.prompts[i];
+ reset.disabled=!ready||posting;
+ reset.textContent=complete?'重新演示':'重来本段';
+ act.hidden=complete;
+ act.disabled=(!ready&&!hearing)||posting;
+ act.classList.toggle('active',hearing);
+ const btn=hearing?'正在收音 · 点击取消':d.mic==='opening'?'麦克风准备中':d.mic==='decoding'?'正在识别中文':ready?'录制这句并执行':moving?'机械臂移动中':d.phase==='thinking'?'正在核对指令':'准备中';
+ el('button').textContent=btn;
+ el('hint').textContent=complete?'录音和本次仿真画面已保存在本机。':hearing?'现在请说话。说完后停顿，录音会自动结束。':d.mic==='opening'?'稍候，看到「正在收音」后再读。':ready?'点击后等到「正在收音」再读。说完后会自动执行本句。':moving?'请等机械臂停稳，再录下一句。':'请稍候，麦克风尚未开启。';
+ el('error').textContent=d.error;
+ el('error').hidden=!d.error;
+ el('hint').hidden=!!d.error;
+ el('state').textContent=moving||d.phase==='thinking'?d.message:(d.outcome||'正面书架');
+ el('stage').textContent=moving?d.stage:d.phase==='held'?'已停稳 · 等待下一句':d.phase==='done'?'递书完成':'';
+ el('info').textContent=moving||d.phase==='held'?d.label:i===0?'本次演示将左侧三本青蓝色书中间的一本作为第一个候选。':i===3?'第一段已完成。下一句将开始第二段演示。':'每次到位后机械臂都会停下，等你说下一句。';
+ const live=d.frame&&(i>0||moving||d.phase==='held');
+ el('feed').textContent=live?'Isaac Sim　·　'+d.speed+' 倍速':'正面书架　·　用户视角';
+ if(live&&last!==d.frame){last=d.frame;el('view').src='frame?v='+last}
+ if(!live&&last){last=0;el('view').src='front.png'}
+ const pin=el('arrow');
+ pin.hidden=!(d.pointer&&d.phase==='held');
+ if(!pin.hidden){pin.style.left=(d.pointer[0]*100)+'%';pin.style.top=(d.pointer[1]*100)+'%';pin.textContent=d.selected}
+ el('take').hidden=!d.last_clip;el('heard').textContent=d.heard||'未听清';
+ el('browserAudio').hidden=!ready||!!d.playing;el('speaker').disabled=!ready;el('speaker').textContent=d.playing?'停止播放':'用电脑扬声器重听';
+ if(clip!==d.last_clip){clip=d.last_clip;el('replay').pause();if(clip)el('replay').src='clip/'+encodeURIComponent(clip)}
+}
+async function send(op){
+ if(posting||!model)return;
+ posting=true;el('action').disabled=true;el('replay').pause();
+ try{
+  const r=await fetch('control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,index:model.step})});
+  const a=await r.json();if(!r.ok)throw Error(a.error);
+  if(op==='exit'){exiting=true;el('conn').textContent='演示已结束';el('conn').classList.remove('on');el('reset').disabled=true;el('hint').textContent='可以关闭窗口。';el('button').textContent='已结束';el('error').hidden=true}
+ }catch(e){el('error').textContent=e.message;el('error').hidden=false}
+ finally{posting=false}
+}
+el('action').onclick=()=>send(model.busy?'stop':'record');
+el('speaker').onclick=()=>send(model.playing?'stop_replay':'replay');
+el('reset').onclick=()=>send('reset');
+el('exit').onclick=()=>send('exit');
+async function poll(){
+ if(exiting)return;
+ try{
+  const d=await (await fetch('state',{cache:'no-store',signal:AbortSignal.timeout(3500)})).json();
+  if(!exiting&&!posting)paint(d);bad=0;
+ }catch(e){if(++bad>=4&&!exiting){
+   el('conn').classList.remove('on');el('conn').textContent='本地服务已断开';
+   el('action').disabled=true;el('reset').disabled=true;el('speaker').disabled=true;
+   el('button').textContent='正在尝试重连';el('hint').hidden=true;
+   el('error').textContent='若连接没有恢复，请在项目目录运行 ./VOICE/start.sh demo，使用新打开的窗口。';
+   el('error').hidden=false;
+ }}
+ setTimeout(poll,bad?850:model?.phase==='playing'?75:160);
+}
+poll();
+</script>
+</html>

@@ -1,0 +1,4 @@
+tensorflow==2.17.1
+tensorflow_datasets==4.9.3
+tensorflow-metadata==1.17.1
+protobuf==4.25.9

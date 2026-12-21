@@ -1,0 +1,14 @@
+std_msgs/Header header
+string[] joint_names
+float64[] positions
+float64[] velocities
+float64[] accelerations
+float64[] efforts
+geometry_msgs/PoseStamped tcp_pose
+geometry_msgs/Vector3 tcp_linear_velocity
+geometry_msgs/Vector3 tcp_angular_velocity
+geometry_msgs/Vector3 tcp_linear_acceleration
+geometry_msgs/Vector3 tcp_angular_acceleration
+string velocity_source
+string acceleration_source
+string effort_source

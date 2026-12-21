@@ -1,0 +1,11 @@
+geometry_msgs/PoseStamped target_pose
+float64 duration
+bool execute
+---
+bool success
+string message
+string[] joint_names
+float64[] joint_positions
+---
+geometry_msgs/PoseStamped current_pose
+float64 progress

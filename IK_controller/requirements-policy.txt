@@ -1,0 +1,7 @@
+# 独立策略环境使用；不要直接安装到 Isaac 仿真环境。
+numpy==1.26.4
+pandas==2.2.3
+protobuf==4.25.8
+gymnasium==1.2.3
+stable-baselines3==2.8.0
+sb3-contrib==2.8.0

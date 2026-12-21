@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<!--
+  简易书架静态模型，单位: m。
+  外形: X 长度 0.800，Y 进深 0.230，Z 高度 2.240。
+  可用进深 0.200，背板厚度 0.030；隔板厚度 0.030。
+  坐标原点: 书架底面中心；底面 z=0，正面朝 -Y。
+  0.000-1.100: 实心柜体。
+  1.100-1.450: 第一层开放空间，高 0.350。
+  1.450-1.480: 第一块隔板。
+  1.480-1.830: 第二层开放空间，高 0.350。
+  1.830-1.860: 第二块隔板。
+  1.860-2.210: 第三层开放空间，高 0.350。
+  2.210-2.240: 顶板。
+  world_to_bookshelf 的 origin 可用于以后调整整个书架的位置和朝向。
+-->
+<robot name="simple_bookshelf">
+  <material name="bookshelf_material">
+    <color rgba="0.36 0.18 0.07 1.0"/>
+  </material>
+
+  <link name="world"/>
+  <link name="bookshelf">
+    <!-- 下部实心柜体: z=0.000-1.100 -->
+    <visual name="cabinet_visual">
+      <origin xyz="0 0 0.55" rpy="0 0 0"/>
+      <geometry><box size="0.800 0.23 1.1"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="cabinet_collision">
+      <origin xyz="0 0 0.55" rpy="0 0 0"/>
+      <geometry><box size="0.800 0.23 1.1"/></geometry>
+    </collision>
+
+    <!-- 左右侧板: z=1.100-2.240 -->
+    <visual name="left_side_visual">
+      <origin xyz="-0.385 0 1.670" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.23 1.14"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="left_side_collision">
+      <origin xyz="-0.385 0 1.670" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.23 1.14"/></geometry>
+    </collision>
+    <visual name="right_side_visual">
+      <origin xyz="0.385 0 1.670" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.23 1.14"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="right_side_collision">
+      <origin xyz="0.385 0 1.670" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.23 1.14"/></geometry>
+    </collision>
+
+    <!-- 背板: 位于 +Y 侧，左右侧板之间 -->
+    <visual name="back_visual">
+      <origin xyz="0 0.10 1.670" rpy="0 0 0"/>
+      <geometry><box size="0.770 0.03 1.14"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="back_collision">
+      <origin xyz="0 0.10 1.670" rpy="0 0 0"/>
+      <geometry><box size="0.770 0.03 1.14"/></geometry>
+    </collision>
+
+    <!-- 第一块隔板: z=1.450-1.480 -->
+    <visual name="shelf_1_visual">
+      <origin xyz="0 -0.015 1.465" rpy="0 0 0"/>
+      <geometry><box size="0.770 0.20 0.03"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="shelf_1_collision">
+      <origin xyz="0 -0.015 1.465" rpy="0 0 0"/>
+      <geometry><box size="0.770 0.20 0.03"/></geometry>
+    </collision>
+
+    <!-- 第二块隔板: z=1.830-1.860 -->
+    <visual name="shelf_2_visual">
+      <origin xyz="0 -0.015 1.845" rpy="0 0 0"/>
+      <geometry><box size="0.770 0.20 0.03"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="shelf_2_collision">
+      <origin xyz="0 -0.015 1.845" rpy="0 0 0"/>
+      <geometry><box size="0.770 0.20 0.03"/></geometry>
+    </collision>
+
+    <!-- 顶板: z=2.210-2.240 -->
+    <visual name="top_visual">
+      <origin xyz="0 0 2.225" rpy="0 0 0"/>
+      <geometry><box size="0.800 0.23 0.03"/></geometry>
+      <material name="bookshelf_material"/>
+    </visual>
+    <collision name="top_collision">
+      <origin xyz="0 0 2.225" rpy="0 0 0"/>
+      <geometry><box size="0.800 0.23 0.03"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="world_to_bookshelf" type="fixed">
+    <parent link="world"/>
+    <child link="bookshelf"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

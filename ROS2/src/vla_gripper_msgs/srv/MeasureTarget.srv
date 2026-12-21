@@ -1,0 +1,5 @@
+string target_id
+---
+bool success
+string message
+vla_gripper_msgs/RGBDTarget target

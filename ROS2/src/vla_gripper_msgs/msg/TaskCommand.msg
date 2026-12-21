@@ -1,0 +1,11 @@
+string command_id
+string op
+string target_id
+geometry_msgs/PoseStamped target_pose
+string[] candidate_ids
+bool requires_confirmation
+string reason
+string adjustment
+bool record_video
+string output_directory
+string policy_profile

@@ -1,0 +1,35 @@
+[workspace]
+name = "vla-gripper-ros2"
+channels = ["https://prefix.dev/robostack-jazzy", "https://prefix.dev/conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.12.*"
+ros-jazzy-desktop = "*"
+ros-jazzy-moveit = "*"
+ros-jazzy-moveit-configs-utils = "*"
+ros-jazzy-moveit-kinematics = "*"
+ros-jazzy-moveit-planners-ompl = "*"
+ros-jazzy-moveit-simple-controller-manager = "*"
+ros-jazzy-ros2-control = "*"
+ros-jazzy-ros2-controllers = "*"
+ros-jazzy-xacro = "*"
+ros-jazzy-control-msgs = "*"
+ros-jazzy-trajectory-msgs = "*"
+ros-jazzy-tf-transformations = "*"
+ros-jazzy-pinocchio = "*"
+ros-jazzy-cv-bridge = "*"
+ros-jazzy-message-filters = "*"
+ros-dev-tools = "*"
+colcon-common-extensions = "*"
+compilers = "*"
+cmake = "*"
+ninja = "*"
+make = "*"
+pkg-config = "*"
+numpy = "*"
+pyyaml = "*"
+setuptools = "*"
+
+[tasks]
+build = "bash build.sh"

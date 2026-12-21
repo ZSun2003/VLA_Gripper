@@ -1,0 +1,15 @@
+string command_id
+string state
+string current_target
+bool awaiting_confirmation
+bool ready_for_grasp
+string detail
+string[] candidate_ids
+string stage
+float64 progress
+bool task_active
+string result_path
+string video_path
+geometry_msgs/Point book_center_world
+float64 book_center_error_m
+string policy_profile
